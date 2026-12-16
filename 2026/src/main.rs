@@ -7,17 +7,13 @@ use std::io::Read;
 use std::io::{BufReader, Write};
 use std::time::Instant;
 
-mod day01;
-mod day02;
-mod day03;
+include!(concat!(env!("OUT_DIR"), "/days.rs"));
 
 fn day_func(day: i32) -> fn(&str) {
-    match day {
-        1 => day01::run,
-        2 => day02::run,
-        3 => day03::run,
-        _ => unreachable!(),
-    }
+    DAYS.iter()
+        .find(|(d, _)| *d == day)
+        .map(|(_, f)| *f)
+        .unwrap_or_else(|| panic!("Day {day} is not implemented (no src/day{day:02}.rs)."))
 }
 
 fn input_file_path(day: i32) -> String {
@@ -36,7 +32,39 @@ fn run_day(day: i32) {
     );
 }
 
+const DAY_TEMPLATE: &str = r#"pub fn run(input: &str) {
+    let _ = input;
+
+    println!("Part 1: TODO");
+    println!("Part 2: TODO");
+}
+"#;
+
+fn create_source_file(day: i32) {
+    let path = format!("./src/day{:02}.rs", day);
+    match fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+    {
+        Ok(mut file) => {
+            file.write_all(DAY_TEMPLATE.as_bytes())
+                .expect("Failed to write source file template");
+            println!("Created source file '{}'", path);
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            println!(
+                "Source file '{}' already exists, leaving it untouched",
+                path
+            );
+        }
+        Err(e) => panic!("Failed to create source file '{}': {}", path, e),
+    }
+}
+
 fn init_day(day: i32) {
+    create_source_file(day);
+
     let url = format!("https://adventofcode.com/2026/day/{day}/input");
 
     let session = fs::read_to_string(".session")
@@ -84,9 +112,9 @@ fn main() {
     match args.len() {
         2 => {
             if args[1] == "all" {
-                for i in 1..26 {
-                    println!("Day {}:", i);
-                    run_day(i);
+                for &(day, _) in DAYS {
+                    println!("Day {}:", day);
+                    run_day(day);
                 }
             } else {
                 run_day(args[1].parse().unwrap());
