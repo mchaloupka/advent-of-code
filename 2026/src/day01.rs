@@ -12,7 +12,7 @@ pub fn run(input: &str) {
     entries.sort_by_key(|k| k.1);
     let first_3: usize = entries.iter().rev().take(3).map(|k| k.0).product();
     let last_3: usize = entries.iter().take(3).map(|k| k.0).product();
-    
+
     println!("Part 1: {}", first_3);
     println!("Part 2: {}", last_3);
 }

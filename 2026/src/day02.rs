@@ -14,7 +14,7 @@ enum Color {
 fn distance(from: Color, to: Color) -> usize {
     let distance_to_next = (to as usize) + 6 - (from as usize);
 
-    return if distance_to_next > 6 {
+    if distance_to_next > 6 {
         distance_to_next - 6
     } else {
         distance_to_next
@@ -22,8 +22,10 @@ fn distance(from: Color, to: Color) -> usize {
 }
 
 pub fn run(input: &str) {
-    let instructions: Vec<_> = input.trim().chars().map(|c| {
-        match c {
+    let instructions: Vec<_> = input
+        .trim()
+        .chars()
+        .map(|c| match c {
             'r' => Color::R,
             'o' => Color::O,
             'y' => Color::Y,
@@ -31,8 +33,8 @@ pub fn run(input: &str) {
             'b' => Color::B,
             'v' => Color::V,
             _ => panic!("Invalid entry"),
-        }
-    }).collect();
+        })
+        .collect();
 
     let mut dist = 0;
     let mut cur_color = Color::R;
@@ -45,9 +47,12 @@ pub fn run(input: &str) {
     }
 
     let mut dist_part_2 = 0;
-    instr_freq.iter().for_each(|k| { dist_part_2 += 6 * (k.1 - 1) });
+    instr_freq.iter().for_each(|k| dist_part_2 += 6 * (k.1 - 1));
 
-    let mut colours: Vec<_> = instr_freq.keys().map(|k| { if *k == Color::R { 6 } else { *k as usize } }).collect();
+    let mut colours: Vec<_> = instr_freq
+        .keys()
+        .map(|k| if *k == Color::R { 6 } else { *k as usize })
+        .collect();
     colours.sort_by_key(|k| 6 - k);
     let mut cur_pos = 6;
     for pos in colours {
